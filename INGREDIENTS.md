@@ -11,6 +11,10 @@ Everything baked into what ICU for Mavericks ships, and how a change to it reach
 | Linux host make, C and C++ compilers, and CMake (run ICU's build, compile ICU's host tools, which generate its data, and configure and build the updater, on Linux; a Mac's builds use the make on `PATH`, and a modern Mac's host tools use Apple's clang) | runner-provided, unpinned; build-info records each `--version` (`build-make`, `build-host-cc`, `build-host-cxx`, `updater-cmake`, `updater-build-tool`) | ❌ untrackable here: the runner image provides them, so no pin exists to track. Exit: a pinned toolchain on Linux hosts (shipyard QUEUE) | none; a runner image update can change them |
 | `symbols.txt` | committed | ❌ untrackable: changed only by deliberate commits | never bumped by a bot; a change is its own commit saying why |
 
+## Versioning
+
+- port
+
 ## Declared state
 
 - upstream: UPSTREAM_VERSION

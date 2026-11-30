@@ -10,8 +10,8 @@ ICU_DYLIB_VERSION=76.1
 icu_mode() {
   case "${ICU_MODE:-}" in
     '') sh "$SHIPYARD/mavericks_mode.sh" ;;
-    native|cross) printf '%s\n' "$ICU_MODE" ;;
-    *) echo "icu_mode: ICU_MODE must be native or cross, not '$ICU_MODE'" >&2; exit 2 ;;
+    mavericks|modern) printf '%s\n' "$ICU_MODE" ;;
+    *) echo "icu_mode: ICU_MODE must be mavericks or modern, not '$ICU_MODE'" >&2; exit 2 ;;
   esac
 }
 

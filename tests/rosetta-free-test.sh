@@ -6,7 +6,7 @@ MAVERICKS_ROOT="$(cd "$HERE/.." && pwd)"; export MAVERICKS_ROOT
 . "$HERE/helpers/assert.sh"
 . "$MAVERICKS_ROOT/build/lib.sh"
 
-[ "$(icu_mode)" = cross ] || { echo "rosetta-free-test: cross mode only" >&2; exit 77; }
+[ "$(icu_mode)" = modern ] || { echo "rosetta-free-test: modern mode only" >&2; exit 77; }
 ROOT="$(icu_build_root)"
 CLANG22="$ROOT/clang22"
 [ -d "$ROOT/target" ] && [ -x "$CLANG22/bin/llvm-otool" ] || { echo "rosetta-free-test: no cross build under $ROOT" >&2; exit 77; }
