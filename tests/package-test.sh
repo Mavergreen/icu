@@ -70,7 +70,7 @@ while IFS= read -r l; do
   a_eq "$(printf '%s' "${l#*=}" | tr -s '[:space:]' '_')" "$(sed -n "s/^${l%%=*}=//p" "$INFO")" "build-info carries ${l%%=*} as build-tools.txt beside the dylib records it"
 done < "$TOOLS"
 keys="build-make updater-cmake updater-build-tool"
-if [ "$BUILT_HERE" = yes ] && [ "$(icu_mode)" = cross ] || grep -q '^build-host-' "$TOOLS"; then
+if [ "$BUILT_HERE" = yes ] && [ "$(icu_mode)" = modern ] || grep -q '^build-host-' "$TOOLS"; then
   keys="$keys build-host-cc build-host-cxx"
 fi
 for k in $keys; do

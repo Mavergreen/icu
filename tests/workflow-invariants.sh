@@ -14,13 +14,13 @@ printf '%s\n' "$code" | awk '/^  pull_request:/{f=1;next} f&&/branches:/{print;e
   || fail "release.yml must build pull requests to main: Renovate's automerge waits on that check"
 printf '%s\n' "$code" | awk '/^  push:/{f=1;next} f&&/branches/{print;exit}' | grep -q "branches-ignore: \['renovate/\*\*'\]" \
   || fail "release.yml must build every branch push but Renovate's: a branch goes green before main does"
-ver="$(job ver)"
-printf '%s\n' "$ver" | grep -q 'runs-on: ubuntu-latest' || fail "the ver job must run on Linux: macOS runners are scarce"
-printf '%s\n' "$ver" | grep -q 'release-needed.sh' || fail "a dispatch that is not a repackage must publish only a declared state no release carries (release-needed.sh)"
+vc="$(job version-check)"
+printf '%s\n' "$vc" | grep -q 'runs-on: ubuntu-latest' || fail "version-check must run on Linux: macOS runners are scarce"
+printf '%s\n' "$vc" | grep -q 'release-needed.sh' || fail "a dispatch that is not a repackage must publish only a declared state no release carries (release-needed.sh)"
 printf '%s\n' "$code" | awk '/^  workflow_dispatch:/{f=1;next} /^  [a-z_]+:/{f=0} f' | grep -q '^      reconcile:' \
   || fail "release.yml must accept reconcile.yml's dispatch-field, reconcile=true"
 grep -q 'dispatch-field: reconcile=true' "$ROOT/.github/workflows/reconcile.yml" \
-  || fail "reconcile.yml must dispatch with reconcile=true, so ver re-asks release-needed.sh and publishes a never-released upstream as N; its default, local_release=true, would cut N+1"
+  || fail "reconcile.yml must dispatch with reconcile=true, so version-check re-asks release-needed.sh and publishes a never-released upstream as N; its default, local_release=true, would cut N+1"
 
 build="$(job build)"
 printf '%s\n' "$build" | grep -q 'runs-on: ubuntu-latest' || fail "the build job must run on Linux: it builds, tests, packages and signs there, and macOS runners are scarce"
@@ -58,7 +58,7 @@ has 'check-artifact-conformance.sh' || fail "release.yml must check artifact con
 
 vm="$(job vm-test)"
 printf '%s\n' "$vm" | grep -q 'uses: Mavergreen/mavericks-vm@v1' || fail "a vm-test job must boot Mac OS X 10.9 with Mavergreen/mavericks-vm"
-printf '%s\n' "$vm" | grep -q 'needs: \[ver, build\]' || fail "vm-test must test the pkg the build job made"
+printf '%s\n' "$vm" | grep -q 'needs: \[version-check, build\]' || fail "vm-test must test the pkg the build job made"
 printf '%s\n' "$vm" | grep -q 'installer -pkg "dist/icu-$ICU_FULL_VERSION.pkg"' || fail "vm-test must install this run's pkg in the guest"
 un="$(printf '%s\n' "$vm" | grep -n -e '^ *if \[ -x /usr/local/bin/mavergreen \] && \[ -f /usr/local/mavergreen/icu/mavergreen.plist \]; then sudo /usr/local/bin/mavergreen uninstall icu; fi$' | cut -d: -f1)"
 fg="$(printf '%s\n' "$vm" | grep -n -e '^ *if pkgutil --pkg-info dev.mavergreen.icu >/dev/null 2>&1; then sudo pkgutil --forget dev.mavergreen.icu; fi$' | cut -d: -f1)"
@@ -99,6 +99,6 @@ sign="$(line_of 'sign_and_appcast.sh')"; publish="$(line_of 'publish-release.yml
 has 'sign_and_appcast.sh" --product icu --feed-dir dist' || fail "the appcast must be icu.xml, signed by sign_and_appcast.sh"
 has 'scan-for-key.yml' || fail "a signing run must scan its logs for the key before publishing"
 for j in scan publish; do
-  job "$j" | grep -q 'artifact: icu$\|artifact: icu }' || fail "$j must use only the icu artifact"
+  job "$j" | grep -q -e 'artifact: icu$' -e 'artifact: icu }' || fail "$j must use only the icu artifact"
 done
 echo "PASS: workflow invariants"

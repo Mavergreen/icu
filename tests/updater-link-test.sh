@@ -20,7 +20,7 @@ printf 'CMAKE_COMMAND:INTERNAL=%s\nCMAKE_MAKE_PROGRAM:FILEPATH=%s\n' "$0" "$(dir
 SH
 printf '#!/bin/sh\necho "GNU Make 9"\n' > "$t/bin/make"
 cp "$t/bin/cmake" "$t/bin/shipyard-cmake"; chmod +x "$t/bin"/*
-PATH="$t/bin:$PATH" APP=icu-updater.app ARGS="$t/args" ICU_MODE=cross MAVERICKS_BUILD_ROOT="$t/w" \
+PATH="$t/bin:$PATH" APP=icu-updater.app ARGS="$t/args" ICU_MODE=modern MAVERICKS_BUILD_ROOT="$t/w" \
   sh "$t/repo/build/build-updater.sh" 9.9-mavericks.1 >/dev/null || fail "build-updater.sh failed"
 A="$t/args-updater"
 [ -f "$A" ] || fail "build-updater.sh must configure the updater"

@@ -20,7 +20,7 @@ COMMON="--disable-renaming --enable-static --disable-shared --with-data-packagin
 
 TOOLS="$ROOT/build-tools.txt"
 printf 'build-make=%s\n' "$("$MAKE" --version | sed -n 1p)" > "$TOOLS"
-if [ "$MODE" = cross ]; then
+if [ "$MODE" = modern ]; then
   if [ "$(uname -s)" = Linux ]; then HOST_OS=Linux HOST_CC=cc HOST_CXX=c++
   else HOST_OS=macOS HOST_CC=/usr/bin/clang HOST_CXX=/usr/bin/clang++; fi
   (

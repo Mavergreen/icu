@@ -6,10 +6,10 @@ MAVERICKS_ROOT="$(cd "$HERE/.." && pwd)"; export MAVERICKS_ROOT
 . "$HERE/helpers/assert.sh"
 
 t_tmp T
-ICU_MODE=native; export ICU_MODE
+ICU_MODE=mavericks; export ICU_MODE
 MAVERICKS_BUILD_ROOT="$T/build"; export MAVERICKS_BUILD_ROOT
 ICU_RELEASE_BASE="file://$(printf '%s' "$T/rel" | sed 's/ /%20/g')"; export ICU_RELEASE_BASE
-ROOT="$T/build/$(basename "$MAVERICKS_ROOT")-icu-native"
+ROOT="$T/build/$(basename "$MAVERICKS_ROOT")-icu-mavericks"
 FETCH="$MAVERICKS_ROOT/build/fetch-icu.sh"
 
 sha512() { shasum -a 512 "$1" | awk '{print $1}'; }
