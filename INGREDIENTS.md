@@ -63,3 +63,7 @@ A `symbols.txt` failure on a Renovate PR means upstream removed a public C funct
     sh build/public-api.sh "$(MAVERICKS_ROOT="$PWD" sh -c '. build/lib.sh; icu_build_root')/out/include/unicode" > symbols.txt
 
 This works even after a `check-symbols` failure, because the headers are installed before that check runs.
+
+## Trust
+
+- trust: none: library; no TLS
