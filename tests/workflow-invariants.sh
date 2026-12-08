@@ -16,7 +16,7 @@ printf '%s\n' "$code" | awk '/^  push:/{f=1;next} f&&/branches/{print;exit}' | g
   || fail "release.yml must build every branch push but Renovate's: a branch goes green before main does"
 vc="$(job version-check)"
 printf '%s\n' "$vc" | grep -q 'runs-on: ubuntu-latest' || fail "version-check must run on Linux: macOS runners are scarce"
-printf '%s\n' "$vc" | grep -q 'release-needed.sh' || fail "a dispatch that is not a repackage must publish only a declared state no release carries (release-needed.sh)"
+printf '%s\n' "$vc" | grep -q 'release-decision.sh" --product icu' || fail "version-check must decide with release-decision.sh, which publishes only a declared state or own code no release carries"
 printf '%s\n' "$code" | awk '/^  workflow_dispatch:/{f=1;next} /^  [a-z_]+:/{f=0} f' | grep -q '^      reconcile:' \
   || fail "release.yml must accept reconcile.yml's dispatch-field, reconcile=true"
 grep -q 'dispatch-field: reconcile=true' "$ROOT/.github/workflows/reconcile.yml" \
