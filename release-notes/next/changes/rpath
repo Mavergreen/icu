@@ -1,1 +1,1 @@
-The libicucore dylib now has an @rpath install name, so it loads from wherever it is unpacked.
+The libicucore dylib now has an rpath-relative install name, so it loads from wherever it is unpacked.
