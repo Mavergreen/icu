@@ -4,7 +4,8 @@ export MAVERICKS_ROOT
 . "$MAVERICKS_ROOT/build/msc.sh"
 . "$SHIPYARD/lib.sh"
 
-ICU_INSTALL_NAME=/usr/local/mavergreen/icu/lib/libicucore.dylib
+# platform: an @rpath install name lets the bundled dylib load from wherever its consumer's LC_RPATH points
+ICU_INSTALL_NAME=@rpath/libicucore.dylib
 ICU_DYLIB_VERSION=76.1
 
 icu_mode() {

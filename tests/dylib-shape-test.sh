@@ -14,7 +14,7 @@ EXPORTS="$(dirname "$DYLIB")/exports.txt"
 t_tmp T
 
 "$CLANG22/bin/llvm-otool" -L "$DYLIB" | sed 1d | sed 's/^[ 	]*//' > "$T/deps"
-a_eq "/usr/local/mavergreen/icu/lib/libicucore.dylib (compatibility version 76.1.0, current version 76.1.0)" "$(sed -n 1p "$T/deps")" "the install name and versions"
+a_eq "@rpath/libicucore.dylib (compatibility version 76.1.0, current version 76.1.0)" "$(sed -n 1p "$T/deps")" "the install name and versions"
 a_eq "/usr/lib/libSystem.B.dylib
 /usr/lib/libc++abi.dylib" "$(sed 1d "$T/deps" | sed 's/ (.*//' | LC_ALL=C sort)" "it loads libSystem and the system's libc++abi, nothing else"
 
