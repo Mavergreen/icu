@@ -1,26 +1,29 @@
 #!/bin/sh
-# platform: host-agnostic
-#   usage: build-pkg.sh UPDATER-APP DYLIB VERSION OUT-DIR
-#          Stages libicucore.dylib (byte for byte as built and tested), the include/unicode directory and
-#          ICU's LICENSE beside it, the README and the updater under /usr/local/mavergreen/icu, and wraps
-#          them in a 10.9.5-floored product archive, OUT-DIR/icu-VERSION.pkg, whose path it prints.
+# platform: host-agnostic -- shipyard's stage_pkg_from_archive.sh, stage_product.sh, build_component_pkg.sh and set_install_floor.sh run on any host
+#   usage: build-pkg.sh UPDATER-APP DYLIB VERSION OUT-DIR STANDALONE-ARCHIVE
+#          The pkg is derived from the standalone archive build-standalone.sh made for VERSION:
+#          shipyard's stage_pkg_from_archive.sh checks it and stages its tree (the dylib, the
+#          include/unicode directory, ICU's LICENSE and the README) under /usr/local/mavergreen/icu.
+#          With the manifest and the updater it is wrapped in a 10.9.5-floored product archive,
+#          OUT-DIR/icu-VERSION.pkg, whose path it prints.
 #          OUT-DIR/build-info-release.txt records the build tools that build-tools.txt beside the dylib
 #          and beside the updater name.
 set -eu
-APP=${1:?usage: build-pkg.sh UPDATER-APP DYLIB VERSION OUT-DIR}
-DYLIB=${2:?usage: build-pkg.sh UPDATER-APP DYLIB VERSION OUT-DIR}
-V=${3:?usage: build-pkg.sh UPDATER-APP DYLIB VERSION OUT-DIR}
-OUTDIR=${4:?usage: build-pkg.sh UPDATER-APP DYLIB VERSION OUT-DIR}
+U="usage: build-pkg.sh UPDATER-APP DYLIB VERSION OUT-DIR STANDALONE-ARCHIVE"
+[ $# -eq 5 ] || { echo "$U" >&2; exit 2; }
+APP=$1
+DYLIB=$2
+V=$3
+OUTDIR=$4
+SA=$5
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 MAVERICKS_ROOT=$REPO; export MAVERICKS_ROOT
 . "$REPO/build/lib.sh"
 [ -f "$DYLIB" ] || { echo "build-pkg: no $DYLIB" >&2; exit 1; }
 [ -d "$APP" ] || { echo "build-pkg: $APP does not exist -- no updater app to package; run build/build-updater.sh" >&2; exit 1; }
 [ -x "$APP/Contents/MacOS/icu-updater" ] || { echo "build-pkg: $APP has no executable Contents/MacOS/icu-updater -- not a built updater" >&2; exit 1; }
-HEADERS_SRC="$(dirname "$DYLIB")/include/unicode"
-[ -f "$HEADERS_SRC/uconfig.h" ] || { echo "build-pkg: no $HEADERS_SRC; run build/build.sh" >&2; exit 1; }
-LICENSE_SRC="$(dirname "$DYLIB")/LICENSE"
-[ -f "$LICENSE_SRC" ] || { echo "build-pkg: no $LICENSE_SRC; run build/build.sh" >&2; exit 1; }
+[ "${SA##*/}" = "icu-$V-macos-x86_64.tar.gz" ] || { echo "build-pkg: $SA is not icu-$V-macos-x86_64.tar.gz" >&2; exit 1; }
+[ -f "$SA" ] || { echo "build-pkg: no standalone archive at $SA" >&2; exit 1; }
 for f in "$(dirname "$DYLIB")/build-tools.txt" "$(dirname "$APP")/build-tools.txt"; do
   [ -s "$f" ] || { echo "build-pkg: no $f -- the build tools that built what ships must be recorded" >&2; exit 1; }
 done
@@ -30,12 +33,8 @@ COPYFILE_DISABLE=1; export COPYFILE_DISABLE
 work=$(mktemp -d "${TMPDIR:-/tmp}/icu-pkg.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 ROOT=$work/root
-T=$ROOT/usr/local/mavergreen/icu
-install -d "$T/lib" "$T/include/unicode" "$T/share/doc/icu"
-cp -p "$DYLIB" "$T/lib/libicucore.dylib"
-cp -p "$HEADERS_SRC"/*.h "$T/include/unicode/"
-cp "$LICENSE_SRC" "$T/share/doc/icu/LICENSE"
-cp "$REPO/README.md" "$T/share/doc/icu/"
+mkdir -p "$ROOT"
+sh "$SHIPYARD/stage_pkg_from_archive.sh" --repo "$REPO" "$SA" "$REPO/packaging/icu.standalone-bundled" "$ROOT" >&2
 find "$ROOT" -name '._*' -delete
 sh "$SHIPYARD/stage_product.sh" --stage "$ROOT" --product icu --name "ICU for Mavericks" --version "$V" \
   --scripts-out "$work/scripts" --updater-app "$APP" >&2

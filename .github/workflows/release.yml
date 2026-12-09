@@ -81,10 +81,17 @@ jobs:
           set -eu
           app="$(sh build/build-updater.sh "${{ needs.version-check.outputs.version }}")"
           echo "APP=$app" >> "$GITHUB_ENV"
-      - name: Package the .pkg
+      # spec: shipyard scripts/stage_pkg_from_archive.sh -- the standalone archive is the primary form; the pkg is derived from it
+      - name: Package the standalone archive
         run: |
           set -eu
-          pkg="$(sh packaging/build-pkg.sh "$APP" "$DYLIB" "${{ needs.version-check.outputs.version }}" dist)"
+          sa="$(sh packaging/build-standalone.sh "$APP" "$DYLIB" "${{ needs.version-check.outputs.version }}" dist)"
+          [ -f "$sa" ] || { echo "::error::build-standalone.sh did not print an archive path: $sa"; exit 1; }
+          echo "SA=$sa" >> "$GITHUB_ENV"
+      - name: Package the .pkg, derived from the archive
+        run: |
+          set -eu
+          pkg="$(sh packaging/build-pkg.sh "$APP" "$DYLIB" "${{ needs.version-check.outputs.version }}" dist "$SA")"
           [ -f "$pkg" ] || { echo "::error::build-pkg.sh did not print a pkg path: $pkg"; exit 1; }
           echo "PKG=$pkg" >> "$GITHUB_ENV"
       - name: Every host-agnostic test runs, and none skips
@@ -96,7 +103,7 @@ jobs:
           set -eu
           V="${{ needs.version-check.outputs.version }}"
           sh "$SHIPYARD_SCRIPTS/release-notes.sh" --tag "$V" --version "$V" \
-            --product ICU --min-os 10.9.5 --out dist/RELEASE_NOTES.md
+            --product ICU --min-os 10.9.5 --standalone "$SA" --out dist/RELEASE_NOTES.md
       - name: Record the declared state in the notes
         run: |
           set -eu
@@ -150,6 +157,7 @@ jobs:
           if-no-files-found: error
           path: |
             dist/*.pkg
+            dist/*.tar.gz
             dist/build-info-*.txt
             dist/RELEASE_NOTES.md
             dist/*.xml
