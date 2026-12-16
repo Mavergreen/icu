@@ -31,3 +31,28 @@ The headers also declare ICU's C++ API, but only its C functions are exported, s
 Sometimes a program linked with this library will also end up loading Apple's `/usr/lib/libicucore.A.dylib` via a system framework such as CoreFoundation.
 This is fine.
 Each caller uses the library it was linked with.
+
+## Contributor build
+
+With GNU Make and the Command Line Tools on Mavericks, build the library
+and headers offline. Use the ICU4C sources archive for the release in
+`UPSTREAM_VERSION`, Mavergreen clang22 (see `components/clang22/version`),
+and the Mac OS X 10.9 SDK. Unpack the sources outside the build directories.
+Use absolute paths containing only letters, digits, `/`, `.`, `_`, `+` and
+`-` for the checkout and inputs.
+
+```sh
+export ICU_SRC=/path/to/icu/source
+export CLANG22=/usr/local/mavergreen/clang22
+export SDK109=/usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk
+```
+
+1. `make` rebuilds in `obj/` and stages the archive layout under `out/`,
+   including `out/lib/libicucore.dylib` and `out/include/unicode/`.
+2. `make test` checks that build's symbols, library dependencies and archive
+   members, then compiles and runs the smoke test on Mavericks.
+3. `make clean` removes the marked `obj/` and `out/` directories. Keep other
+   files outside them. A rebuild removes both directories first.
+
+This workflow needs no Shipyard, updater or network connection. Release
+packaging and the Shipyard compatibility check remain separate.
