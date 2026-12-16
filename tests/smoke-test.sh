@@ -18,7 +18,7 @@ INC="$(dirname "$DYLIB")/include"
 a_eq "" "$(find "$INC" -type f ! -perm -004)" "every shipped header is world-readable"
 t_tmp T
 
-SDK="$(sh "$SHIPYARD/fetch_sdk.sh")"
+SDK="$(icu_sdk)"
 FL="--no-default-config --target=x86_64-apple-macos10.9 -mmacosx-version-min=10.9 -isysroot $SDK"
 rc=0; sh "$HERE/smoke/build.sh" "$DYLIB" "$T/icu-smoke" || rc=$?
 a_eq 0 "$rc" "clang22 compiles and links the smoke program against the dylib"

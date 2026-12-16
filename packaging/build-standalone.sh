@@ -35,11 +35,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/icu-standalone.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 ROOT=$work/root
 T=$ROOT/usr/local/mavergreen/icu
-install -d "$T/lib" "$T/include/unicode" "$T/share/doc/icu"
-cp -p "$DYLIB" "$T/lib/libicucore.dylib"
-cp -p "$HEADERS_SRC"/*.h "$T/include/unicode/"
-cp "$LICENSE_SRC" "$T/share/doc/icu/LICENSE"
-cp "$REPO/README.md" "$T/share/doc/icu/"
+sh "$REPO/build/stage-prefix.sh" "$DYLIB" "$T"
 find "$ROOT" -name '._*' -delete
 mkdir -p "$OUTDIR"
 rm -f "$OUTDIR"/icu-*-macos-*.tar.gz

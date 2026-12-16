@@ -67,3 +67,7 @@ This works even after a `check-symbols` failure, because the headers are install
 ## Trust
 
 - trust: none: library; no TLS
+
+## Contributor build
+
+- standalone-build: make

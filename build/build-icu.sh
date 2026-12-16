@@ -35,7 +35,7 @@ else
   EXTRA=""
 fi
 
-SDK="$(sh "$SHIPYARD/fetch_sdk.sh")"
+SDK="$(icu_sdk)"
 FL="--no-default-config --target=x86_64-apple-macos10.9 -mmacosx-version-min=10.9 -isysroot $SDK"
 CF="$FL -isystem $CLANG22/include/mavericks-compat -isystem $CLANG22/include/recaulk -fno-lto"
 

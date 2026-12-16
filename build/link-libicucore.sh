@@ -22,7 +22,7 @@ if ! sh "$MAVERICKS_ROOT/build/gen-exports.sh" "$CLANG22/bin/llvm-nm" \
 fi
 rm -f "$GEN_ERR"
 mv "$EXPORTS.new" "$EXPORTS"
-SDK="$(sh "$SHIPYARD/fetch_sdk.sh")"
+SDK="$(icu_sdk)"
 "$CLANG22/bin/clang++" --no-default-config --target=x86_64-apple-macos10.9 -mmacosx-version-min=10.9 \
   -isysroot "$SDK" --ld-path="$CLANG22/bin/ld64.lld" -nostdlib++ -dynamiclib \
   -install_name "$ICU_INSTALL_NAME" -compatibility_version "$ICU_DYLIB_VERSION" \

@@ -1,8 +1,14 @@
 # platform: host-agnostic
 : "${MAVERICKS_ROOT:=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd || pwd)}"
 export MAVERICKS_ROOT
-. "$MAVERICKS_ROOT/build/msc.sh"
-. "$SHIPYARD/lib.sh"
+if [ "${ICU_CONTRIBUTOR:-}" = 1 ]; then
+  upstream_version() { cat "$MAVERICKS_ROOT/UPSTREAM_VERSION"; }
+  icu_sdk() { printf '%s\n' "${SDK109:?}"; }
+else
+  . "$MAVERICKS_ROOT/build/msc.sh"
+  . "$SHIPYARD/lib.sh"
+  icu_sdk() { sh "$SHIPYARD/fetch_sdk.sh"; }
+fi
 
 # platform: an @rpath install name lets the bundled dylib load from wherever its consumer's LC_RPATH points
 ICU_INSTALL_NAME=@rpath/libicucore.dylib
@@ -17,6 +23,10 @@ icu_mode() {
 }
 
 icu_build_root() {
+  if [ "${ICU_CONTRIBUTOR:-}" = 1 ]; then
+    printf '%s/obj\n' "$MAVERICKS_ROOT"
+    return
+  fi
   _ibr_mode="$(icu_mode)" || return $?
   printf '%s\n' "${MAVERICKS_BUILD_ROOT:-${TMPDIR:-/tmp}/mm-build}/$(basename "$MAVERICKS_ROOT")-icu-$_ibr_mode"
 }
