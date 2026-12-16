@@ -6,12 +6,18 @@ Programs built for newer macOS often need these updated Unicode text functions t
 
 ## How to use
 
-Given source code:
+For source builds, set `ICU` to the extracted release directory or to
+`/usr/local/mavergreen/icu` for an installed copy. Use an absolute path.
 
 ```sh
-cc -I/usr/local/mavergreen/icu/include \
-   myprogram.c /usr/local/mavergreen/icu/lib/libicucore.dylib
+cc -I"$ICU/include" myprogram.c "$ICU/lib/libicucore.dylib" \
+   -Xlinker -rpath -Xlinker "$ICU/lib"
 ```
+
+On Mavericks, `otool -D "$ICU/lib/libicucore.dylib"` on the 79.1-mavericks.13
+release printed `@rpath/libicucore.dylib`. The run path above points the
+loader at that directory. For a relocatable app, copy the library beside
+the executable and use `-Xlinker -rpath -Xlinker @executable_path/.` instead.
 
 Given a binary, relink it with [drydock-macho-rewrite](https://github.com/Mavergreen/drydock):
 

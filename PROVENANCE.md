@@ -4,7 +4,7 @@ The build reproduces Wowfunhappy's recipe, `icu_wrapper_build.md` in
 [Wowfunhappy/Mavericks-Porting-Resources](https://github.com/Wowfunhappy/Mavericks-Porting-Resources),
 with three differences:
 
-- the install name is absolute (`/usr/local/mavergreen/icu/lib/libicucore.dylib`), not `@loader_path`-relative;
+- the install name is `@rpath/libicucore.dylib`, so the client can supply its own run path (see [README.md](README.md));
 - libc++ is linked statically and hidden, not shipped beside it with `@loader_path`, and libc++abi is the
   system's `/usr/lib/libc++abi.dylib`, as clang22 links every C++ program;
 - the exports come from an export list (`symbols.txt` is checked against it), not from whatever the link leaves visible.
