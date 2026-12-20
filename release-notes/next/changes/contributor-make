@@ -1,0 +1,1 @@
+On Mavericks, running make in a checkout now builds the library and headers offline from sources you supply, and make test checks that build.

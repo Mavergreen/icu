@@ -1,0 +1,1 @@
+The compile example in the included documentation now adds a run path, so a program built from it finds the library when it starts.
